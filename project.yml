@@ -1,0 +1,78 @@
+name: PadInput
+options:
+  bundleIdPrefix: ${PADINPUT_BUNDLE_PREFIX}
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ${PADINPUT_TEAM}
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  PadInputKit:
+    path: Packages/PadInputKit
+  WhisperKit:
+    url: https://github.com/argmaxinc/argmax-oss-swift.git
+    from: 1.1.1
+targets:
+  PadInput-iPad:
+    type: application
+    platform: iOS
+    sources: [iPadApp/Sources]
+    dependencies:
+      - package: PadInputKit
+        product: PadInputKit
+      - package: WhisperKit
+        product: WhisperKit
+    info:
+      path: iPadApp/Info.plist
+      properties:
+        CFBundleDisplayName: PadInput
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        NSMicrophoneUsageDescription: PadInput listens only while you use the microphone button, transcribes your speech on this iPad, and types the text on your Mac. Audio never leaves the iPad.
+        NSLocalNetworkUsageDescription: PadInput connects to your Mac over Wi-Fi when the USB cable is not attached.
+        NSBonjourServices:
+          - _padinput._tcp
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_NAME: PadInput
+        PRODUCT_BUNDLE_IDENTIFIER: ${PADINPUT_BUNDLE_PREFIX}.PadInput
+        TARGETED_DEVICE_FAMILY: "2"
+        CODE_SIGN_STYLE: Automatic
+  PadInput-Mac:
+    type: application
+    platform: macOS
+    sources: [MacApp/Sources]
+    dependencies:
+      - package: PadInputKit
+        product: PadInputKit
+    info:
+      path: MacApp/Info.plist
+      properties:
+        CFBundleDisplayName: PadInput
+        LSUIElement: true
+        LSMinimumSystemVersion: "26.0"
+        NSLocalNetworkUsageDescription: PadInput finds your iPad over Wi-Fi when the USB cable is not attached.
+        NSBonjourServices:
+          - _padinput._tcp
+    settings:
+      base:
+        PRODUCT_NAME: PadInput
+        PRODUCT_BUNDLE_IDENTIFIER: ${PADINPUT_BUNDLE_PREFIX}.PadInputMac
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+schemes:
+  PadInput-iPad:
+    build: {targets: {PadInput-iPad: all}}
+  PadInput-Mac:
+    build: {targets: {PadInput-Mac: all}}
